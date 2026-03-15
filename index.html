@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Hardware — Interview Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0b0d11;
+    --bg2: #13161d;
+    --bg3: #1a1e28;
+    --border: #242836;
+    --border2: #2e3347;
+    --text: #e8eaf0;
+    --text2: #8b91a8;
+    --text3: #555e7a;
+    --accent: #4f8aff;
+    --accent2: #3d6fd4;
+    --green: #34d399;
+    --green-bg: #0d2e22;
+    --green-border: #1a5040;
+    --p1: #ff6b6b;
+    --p1-bg: #2a0f0f;
+    --p1-border: #4a1a1a;
+    --p2: #fbbf24;
+    --p2-bg: #2a1f05;
+    --p2-border: #4a3610;
+    --p3: #a78bfa;
+    --p3-bg: #170f2a;
+    --p3-border: #2e1f50;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  html { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(79,138,255,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 90% 100%, rgba(52,211,153,0.04) 0%, transparent 60%);
+  }
+
+  .shell {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── Header ── */
+  .hdr {
+    margin-bottom: 40px;
+  }
+
+  .hdr-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(79,138,255,0.08);
+    border: 1px solid rgba(79,138,255,0.2);
+    border-radius: 100px;
+    padding: 4px 12px;
+    margin-bottom: 16px;
+    letter-spacing: .06em;
+  }
+
+  .hdr-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(.8); }
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .sub {
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .stat-main {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .stat-main strong {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stat-sep { color: var(--border2); font-size: 18px; }
+
+  .stat-pct {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--green);
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    border-radius: 6px;
+    padding: 3px 9px;
+  }
+
+  .legend {
+    margin-left: auto;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: .04em;
+  }
+
+  .leg-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── Progress bar ── */
+  .prog-wrap {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--green) 100%);
+    border-radius: 2px;
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+    position: relative;
+  }
+
+  .prog-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--green);
+    display: none;
+  }
+
+  .prog-fill[style*="width: 0"]:after { display: none; }
+
+  /* ── Controls ── */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 13px;
+    pointer-events: none;
+    font-family: var(--mono);
+  }
+
+  input.search {
+    width: 100%;
+    padding: 9px 12px 9px 34px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--sans);
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  input.search::placeholder { color: var(--text3); }
+  input.search:focus { border-color: var(--accent); }
+
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .fbtn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all .15s;
+    letter-spacing: .02em;
+  }
+
+  .fbtn:hover { border-color: var(--border2); color: var(--text); }
+  .fbtn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .fbtn.on-p1 { background: var(--p1-bg); border-color: var(--p1-border); color: var(--p1); }
+  .fbtn.on-p2 { background: var(--p2-bg); border-color: var(--p2-border); color: var(--p2); }
+  .fbtn.on-p3 { background: var(--p3-bg); border-color: var(--p3-border); color: var(--p3); }
+
+  /* ── Section card ── */
+  .sec {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    background: var(--bg2);
+    transition: border-color .15s;
+  }
+
+  .sec:hover { border-color: var(--border2); }
+  .sec.hidden { display: none !important; }
+
+  .sec-hd {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .12s;
+  }
+
+  .sec-hd:hover { background: var(--bg3); }
+
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    min-width: 20px;
+    letter-spacing: .04em;
+  }
+
+  .chev {
+    font-size: 9px;
+    color: var(--text3);
+    transition: transform .2s cubic-bezier(.4,0,.2,1);
+    flex-shrink: 0;
+  }
+  .chev.open { transform: rotate(90deg); }
+
+  .sec-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid;
+  }
+
+  .badge-p1 { background: var(--p1-bg); color: var(--p1); border-color: var(--p1-border); }
+  .badge-p2 { background: var(--p2-bg); color: var(--p2); border-color: var(--p2-border); }
+  .badge-p3 { background: var(--p3-bg); color: var(--p3); border-color: var(--p3-border); }
+
+  .sec-progress {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .sec-pbar {
+    width: 40px;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .sec-pbar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width .3s;
+  }
+
+  .sec-ct {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    flex-shrink: 0;
+    min-width: 24px;
+    text-align: right;
+  }
+
+  /* ── Section body ── */
+  .sec-bd { display: none; padding: 0 16px 16px; }
+  .sec-bd.open { display: block; }
+
+  .subsec { margin-top: 14px; }
+
+  .sub-hd {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sub-hd::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .subsec.hidden { display: none !important; }
+
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .topic {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all .12s;
+    font-family: var(--sans);
+  }
+
+  .topic:hover { border-color: var(--border2); color: var(--text); background: var(--bg3); }
+
+  .topic.done {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    color: var(--green);
+  }
+
+  .topic.hidden { display: none !important; }
+
+  .icon {
+    font-size: 10px;
+    opacity: .7;
+    flex-shrink: 0;
+    font-family: var(--mono);
+  }
+
+  .topic.done .icon { opacity: 1; }
+
+  /* ── Reset button ── */
+  .reset-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text3);
+    cursor: pointer;
+    transition: all .15s;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  .reset-btn:hover { border-color: var(--p1-border); color: var(--p1); background: var(--p1-bg); }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="hdr">
+    <div class="hdr-badge">INTERVIEW PREP</div>
+    <h1>Google <span>Hardware</span></h1>
+    <p class="sub">Click any topic to mark it done. Filter by priority or search below.</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-main">
+      <strong id="dc">0</strong>
+      <span style="color:var(--text3);font-size:13px">/</span>
+      <span id="tc">0</span>
+      <span style="margin-left:2px">topics done</span>
+    </div>
+    <span class="stat-sep">·</span>
+    <div class="stat-pct" id="pct-label">0%</div>
+    <div class="legend">
+      <div class="leg-item"><span class="leg-dot" style="background:var(--p1)"></span>P1 · must know</div>
+      <div class="leg-item"><span class="leg-dot" style="background:var(--p2)"></span>P2 · important</div>
+      <div class="leg-item"><span class="leg-dot" style="background:var(--p3)"></span>P3 · bonus</div>
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-fill" id="prog" style="width:0%"></div>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input class="search" type="text" placeholder="Search topics…" oninput="doSearch(this.value)">
+    </div>
+    <button class="reset-btn" onclick="resetProgress()">↺ Reset</button>
+  </div>
+
+  <div class="filters">
+    <button class="fbtn on" onclick="setFilter('all',this,'on')">All</button>
+    <button class="fbtn" onclick="setFilter('P1',this,'on-p1')">P1 — Must know</button>
+    <button class="fbtn" onclick="setFilter('P2',this,'on-p2')">P2 — Important</button>
+    <button class="fbtn" onclick="setFilter('P3',this,'on-p3')">P3 — Good to know</button>
+  </div>
+
+  <div id="root"></div>
+
+</div>
+<script>
+const DATA = [
+  {t:"1. Device Physics — MOSFET",p:"P2",subs:[
+    {n:"MOSFET fundamentals",ts:["MOS capacitor","Threshold voltage derivation","Body effect","Subthreshold conduction","Mobility degradation","Velocity saturation","Channel length modulation","Short channel effects","DIBL","GIDL","Hot carrier injection","Punch through","Oxide tunneling","Gate leakage","Narrow channel effect","Drain-induced barrier lowering (DIBL) vs CLM distinction"]},
+    {n:"Current equations",ts:["Linear region (triode) equation","Saturation region equation","Subthreshold current","gm derivation","gds derivation","Early voltage (VA)","fT (transition frequency)","fmax (maximum oscillation frequency)"]},
+    {n:"Capacitances",ts:["Gate capacitance (Cox)","Overlap capacitance","Miller capacitance","Junction capacitance (Cj)","Cgd / Cgs split","Fringing capacitance","Intrinsic vs extrinsic capacitance"]},
+    {n:"Leakage mechanisms",ts:["Subthreshold leakage","Gate oxide leakage","Junction leakage","GIDL leakage","Band-to-band tunneling","Temperature dependence of leakage"]},
+    {n:"Latch-up",ts:["Parasitic PNP/NPN BJT structure in CMOS","SCR / thyristor equivalent circuit","Latch-up triggering conditions","Holding current & holding voltage","Guard rings (n-well & p-sub taps)","Well spacing rules","ESD as latch-up trigger","Retrograde well to suppress latch-up","Substrate & well resistance (Rsub, Rwell)"]},
+    {n:"ESD",ts:["Human body model (HBM)","Charged device model (CDM)","Machine model (MM)","ESD protection diodes / clamps","Snapback in NMOS","ESD design window","IO pad ESD ring","ESD vs latch-up interaction"]},
+    {n:"BJT & SPICE basics",ts:["BJT vs MOSFET — key differences","NPN / PNP operation regions","β (hFE) and gm in BJT","SPICE model levels (BSIM3, BSIM4)","Corner models (SS, FF, SF, FS, TT)","Temperature effects on Vth and mobility"]},
+    {n:"Scaling",ts:["Dennard scaling","Short channel effects","FinFET basics","GAA (Gate-all-around)","FDSOI basics","Node naming vs actual dimensions","Power density wall","Strained silicon"]}
+  ]},
+  {t:"2. CMOS Circuit Design",p:"P1",subs:[
+    {n:"Basic gates",ts:["CMOS inverter","NAND gate","NOR gate","Complex gates (AOI, OAI)","XOR / XNOR","Transmission gate","Tri-state buffer","Why NAND preferred over NOR"]},
+    {n:"Inverter analysis",ts:["VTC curve","Noise margin high (NMH)","Noise margin low (NML)","Switching threshold (Vm)","Rise / fall delay","Sizing for symmetric delays","Static vs dynamic power trade-off","Drive strength & fanout","Beta ratio (pMOS/nMOS sizing)"]},
+    {n:"Logical effort",ts:["Logical effort (g)","Parasitic delay (p)","Path effort (F)","Optimal number of stages","Optimal sizing (f = F^(1/N))","Branching effort","Effort delay vs absolute delay"]},
+    {n:"Delay models",ts:["RC delay model","Elmore delay","Logical effort delay model","Slope degradation","π-model for wires","Intrinsic vs extrinsic delay","Input transition effect on delay"]},
+    {n:"Power",ts:["Dynamic power (αCVf²)","Short-circuit (crowbar) power","Leakage power","Power-delay product","Energy-delay product","Activity factor (α)","Glitch power"]},
+    {n:"Advanced CMOS",ts:["Pass transistor logic","Transmission gate logic","Dynamic logic","Domino logic","Charge sharing","Clock feedthrough","Ratioed logic","Pseudo-NMOS","Body-biasing for leakage control","Stack effect (series NMOS leakage reduction)","NMOS vs PMOS pass-gate for logic 1 and 0"]},
+    {n:"Memory cells",ts:["6T SRAM cell","SRAM read stability (SNM)","SRAM write margin","Sense amplifier (latch-type)","DRAM 1T-1C cell","Destructive read in DRAM","Flash cell basics (floating gate)"]}
+  ]},
+  {t:"3. Digital Logic Fundamentals",p:"P1",subs:[
+    {n:"Logic families",ts:["RTL","DTL","TTL","CMOS","ECL (emitter-coupled)","BiCMOS basics","Open-drain / open-collector","Wired-AND / Wired-OR"]},
+    {n:"Boolean algebra",ts:["Karnaugh maps (up to 6 vars)","Quine-McCluskey","SOP / POS forms","Consensus theorem","Shannon expansion","Duality principle", "De Morgan law"]},
+    {n:"Hazards & glitches",ts:["Static-1 hazard","Static-0 hazard","Dynamic hazard","Glitch suppression","Critical race","Non-critical race","Cycles in state graphs"]},
+    {n:"Combinational building blocks",ts:["Multiplexer (MUX) — any N:1","Demultiplexer","Encoder / Priority encoder","Decoder","Comparator","Barrel shifter","Half adder / Full adder","Carry propagate vs generate","ROM as lookup table","PLA / PAL basics"]}
+  ]},
+  {t:"4. Sequential Logic & Timing",p:"P1",subs:[
+    {n:"Flip-flops & latches",ts:["SR latch","D latch (level-sensitive)","D flip-flop","JK flip-flop","T flip-flop","Master-slave FF","Time borrowing","Pulse-triggered FF","Sense-amplifier-based FF","Why latches are transparent"]},
+    {n:"Timing parameters",ts:["Setup time (tsu)","Hold time (th)","Clock-to-Q delay (tCQ)","Propagation delay (tpd)","Contamination delay (tcd)","Minimum cycle time","Maximum frequency","Skew impact on setup/hold","Negative setup / hold time"]},
+    {n:"Metastability",ts:["Definition & causes","Resolution time constant (τ)","MTBF equation","Design implications","Metastability in synchronizers","Why no circuit can fully eliminate metastability"]},
+    {n:"Synchronizers",ts:["2-flop synchronizer","3-flop synchronizer","Toggle synchronizer","Pulse synchronizer","Handshake synchronizer","Synchronizer failure rate calc","Synchronizer latency trade-off"]},
+    {n:"Counters & shift registers",ts:["Binary ripple counter","Synchronous binary counter","Gray code counter","Johnson counter","LFSR","Ring oscillator","Serial-in parallel-out (SIPO)","Parallel-in serial-out (PISO)"]}
+  ]},
+  {t:"5. Clock Domain Crossing (CDC)",p:"P1",subs:[
+    {n:"CDC structures",ts:["2-flop synchronizer","Toggle synchronizer","Pulse synchronizer","Handshake / req-ack CDC","FIFO-based CDC","MUX-based CDC for control signals"]},
+    {n:"CDC failure modes",ts:["Metastability","Data loss","Pulse shrinking","Pulse duplication","Reconvergence / multi-bit CDC bugs","Setup-hold violation across domains"]},
+    {n:"Multi-bit CDC",ts:["Gray coding data","One-hot encoding","MUX select approach","Qualified one-hot","Why binary bus CDC is unsafe"]},
+    {n:"CDC verification",ts:["Formal CDC tools (Mentor CDC, SpyGlass)","Waveform inspection","Handshake protocol checks","Clock ratio constraints","Assertion-based CDC checks"]}
+  ]},
+  {t:"6. FIFO Design",p:"P1",subs:[
+    {n:"Synchronous FIFO",ts:["Pointer comparison","Full flag logic","Empty flag logic","Read / write pointer management","Parameterized depth / width","Show-ahead vs standard FIFO"]},
+    {n:"Asynchronous FIFO",ts:["Gray code pointer","Pointer synchronization","Full flag (Cummings method)","Empty flag","Dual-clock FIFO","Binary-to-Gray / Gray-to-binary conversion","Why gray code pointer requires power-of-2 depth"]},
+    {n:"Edge cases",ts:["Almost-full flag","Almost-empty flag","Overflow / underflow handling","One-entry FIFO corner case","Power-of-2 depth requirement","Reset across clock domains"]},
+    {n:"FIFO performance",ts:["Throughput analysis","Latency through FIFO","Bandwidth matching","Elasticity buffer sizing","Back-pressure signaling"]}
+  ]},
+  {t:"7. Number Systems & Arithmetic",p:"P1",subs:[
+    {n:"Representations",ts:["Binary / hex / octal","2s complement","1s complement","Sign-magnitude","Biased / excess notation","IEEE 754 single precision","IEEE 754 double precision","Denormals / NaN / Inf","BCD encoding"]},
+    {n:"Adders",ts:["Ripple carry adder (RCA)","Carry lookahead adder (CLA)","Carry select adder","Carry save adder (CSA)","Prefix adder (Kogge-Stone, Brent-Kung)","Manchester carry chain","Han-Carlson adder","Critical path in adders"]},
+    {n:"Multipliers",ts:["Array multiplier","Wallace tree","Booth encoding (radix-2)","Booth encoding (radix-4)","Partial product reduction","Signed vs unsigned multiplication","Fused multiply-add (FMA)"]},
+    {n:"Dividers",ts:["Restoring divider","Non-restoring divider","SRT algorithm basics","Newton-Raphson reciprocal"]},
+    {n:"Misc arithmetic",ts:["Saturating arithmetic","Fixed-point vs floating-point","Guard / round / sticky bits","Overflow detection","Round-to-nearest-even (bankers rounding)","ULP (unit in the last place)"]}
+  ]},
+  {t:"8. Computer Architecture — Pipeline",p:"P1",subs:[
+    {n:"Basics",ts:["ISA vs microarchitecture","RISC vs CISC","Instruction set design","Load-store architecture","Harvard vs von Neumann","Amdahls law","Littles law applied to pipelines"]},
+    {n:"5-stage pipeline",ts:["IF — Instruction fetch","ID — Decode / register read","EX — Execute","MEM — Memory access","WB — Write back","CPI and throughput","Pipeline register overhead"]},
+    {n:"Hazards",ts:["Data hazard (RAW, WAR, WAW)","Control hazard","Structural hazard","Hazard detection unit","Load-use hazard (1-cycle stall)"]},
+    {n:"Hazard solutions",ts:["Data forwarding / bypassing","Pipeline stalling (bubble insert)","Static branch prediction","Dynamic branch prediction","Branch delay slot","Speculative execution","Loop unrolling"]},
+    {n:"Branch predictors",ts:["1-bit predictor","2-bit saturating counter","Correlating predictor","Tournament predictor","BTB (branch target buffer)","Return address stack (RAS)","TAGE predictor","Indirect branch predictor","Branch misprediction penalty"]}
+  ]},
+  {t:"9. Out-of-Order & Advanced Execution",p:"P2",subs:[
+    {n:"OOO machinery",ts:["Scoreboarding","Tomasulo algorithm","Reservation stations","Register renaming","Reorder buffer (ROB)","Commit / retirement stage","Load-store queue","Issue queue sizing"]},
+    {n:"Speculation",ts:["Speculative execution","Precise exceptions","Store-to-load forwarding","Memory disambiguation","Meltdown / Spectre basics","Flush-on-mispredict cost"]},
+    {n:"ILP techniques",ts:["Superscalar","VLIW","Simultaneous multithreading (SMT / Hyper-threading)","Vector / SIMD execution","Loop-carried dependence","Dependency chains limiting IPC"]}
+  ]},
+  {t:"10. Memory Systems & Caches",p:"P1",subs:[
+    {n:"Cache organization",ts:["Direct-mapped","Set-associative","Fully associative","Cache line / block size","Tag / index / offset bits","Way prediction","Victim cache","Skewed-associative cache"]},
+    {n:"Cache policies",ts:["Write-through","Write-back","Write-allocate","No-write-allocate","LRU replacement","PLRU / pseudo-LRU","FIFO / random replacement","NRU (not recently used)"]},
+    {n:"Cache performance",ts:["Hit rate / miss rate","AMAT formula","Compulsory / capacity / conflict misses (3 Cs)","Prefetching basics","Stream buffer","Hardware vs software prefetch","Prefetch accuracy vs coverage"]},
+    {n:"Cache coherence",ts:["MESI protocol (Modified, Exclusive, Shared, Invalid)","MOESI / MESIF extensions","Snooping vs directory protocol","False sharing","Cache coherence traffic","Invalidation vs update protocol","Coherence granularity"]},
+    {n:"Virtual memory & TLB",ts:["Page table walk","Multi-level page tables","TLB hit/miss penalty","ASID (address space ID)","Huge pages (superpages)","Inverted page table","Page fault handling"]},
+    {n:"Memory hierarchy",ts:["DRAM timing (tRAS, tCAS, tRCD)","DRAM burst mode","LPDDR / DDR4 / DDR5 basics","HBM basics","Virtual memory","TLB and page tables","NUMA architecture","Scratchpad memory","Banked memory"]}
+  ]},
+  {t:"11. Static Timing Analysis (STA)",p:"P1",subs:[
+    {n:"Fundamentals",ts:["Setup analysis","Hold analysis","Slack calculation","Critical path","Timing arc","False path","Multi-cycle path (MCP)","Half-cycle path","Combinational loop"]},
+    {n:"Clock concepts",ts:["Clock skew","Useful skew","Clock latency (source + insertion)","Clock uncertainty","Jitter (period / cycle-to-cycle)","Phase error","Clock reconvergence","Nominal vs derated timing"]},
+    {n:"Path types",ts:["Setup path (long path)","Hold path (short path)","Recovery / removal for async resets","Max / min delay constraints","Data-to-data constraints","Output delay constraints","Input delay constraints"]},
+    {n:"Advanced STA",ts:["On-chip variation (OCV)","AOCV (Advanced OCV)","POCV (Parametric OCV)","CRPR (clock reconvergence pessimism removal)","Crosstalk / SI timing","Multi-mode multi-corner (MMMC)","Timing ECO flow","Derating factors","PVT corners"]}
+  ]},
+  {t:"12. Physical Design",p:"P2",subs:[
+    {n:"PD flow",ts:["Floorplanning","Power planning","Placement","Clock tree synthesis (CTS)","Routing (global + detail)","Signoff","ECO (engineering change order)","Chip finishing / fill insertion"]},
+    {n:"Standard cells & libraries",ts:["Cell height / VT flavors","Multi-Vt design (SVT, LVT, ULVT)","Drive strength variants","Filler cells / decap cells","Well tap cells","End-cap cells","Tie cells"]},
+    {n:"Power integrity",ts:["IR drop (static)","Dynamic IR drop","EM (electromigration) limits","Power grid design","Decap cell placement","PAD ring design","Voltage drop impact on timing"]},
+    {n:"Congestion & routing",ts:["Routing congestion","Via optimization","DRC-aware routing","Layer assignment","Antenna violation & fixes","Double patterning basics","Self-aligned double patterning (SADP)"]},
+    {n:"DRC / LVS / Signoff",ts:["Design rule check (DRC)","Layout vs schematic (LVS)","Parasitic extraction (PEX)","RC corners (slow/fast/typical)","Timing signoff corners","Density rules","ERC (electrical rule check)"]}
+  ]},
+  {t:"13. Signal Integrity",p:"P2",subs:[
+    {n:"SI effects",ts:["Crosstalk aggressor / victim","Coupling capacitance (Cc)","Coupling inductance","Glitch injection","Delta-I noise (ground bounce)","SSN (simultaneous switching noise)","Reflection / impedance mismatch","Skin effect at high frequency"]},
+    {n:"SI mitigation",ts:["Shield insertion","Wire spacing rules","Buffer insertion","Guard rings","Differential signaling","Controlled impedance traces","Series termination","Parallel termination","Source series termination"]},
+    {n:"EM & reliability",ts:["Electromigration (EM) basics","Blacks equation","EM in vias vs wires","Thermal effects on EM","EM sign-off flow","Via doubling for EM","Current density limits"]}
+  ]},
+  {t:"14. RTL Design",p:"P1",subs:[
+    {n:"FSM design",ts:["Mealy machine","Moore machine","State encoding (binary, one-hot, gray)","FSM reset handling","FSM synthesis implications","FSM for protocol controllers","Safe FSM (illegal state recovery)","State minimization"]},
+    {n:"Verilog / SV coding",ts:["Blocking (=) vs non-blocking (<=)","Latch inference (when it happens)","Reset styles (sync vs async)","always_ff / always_comb / always_latch","Generate blocks","Parameterization","Interfaces","Packages","Typedef / struct / union in SV","Clocking block","Program block vs module","$cast and class hierarchy basics"]},
+    {n:"Common RTL problems",ts:["Design a synchronous FIFO","Design an async FIFO","Design a round-robin arbiter","Design a fixed-priority arbiter","Design a UART (TX + RX)","Design a SPI master","Design an I2C master","Design a traffic light controller","Design a PWM generator","Design a CRC engine","Design a binary counter","Design a clock divider","Design a sequence detector","Design a debounce circuit","Design a one-shot pulse generator"]},
+    {n:"RTL coding pitfalls",ts:["X-propagation / X-pessimism","Reset value completeness","Combinational feedback loops","Multi-driven nets","Unintended priority in case statements","Full case / parallel case pragmas","Sensitivity list errors (Verilog-2001)"]}
+  ]},
+  {t:"15. SystemVerilog & Verification",p:"P2",subs:[
+    {n:"Verification methodologies",ts:["Directed testing","Constrained-random simulation","Coverage-driven verification","UVM basics","Checkers & scoreboards","Regression flow","Testbench architecture (driver/monitor/scoreboard)"]},
+    {n:"SVA (assertions)",ts:["Immediate assertions","Concurrent assertions","Sequence operators (##, |->)","Property specification","Cover vs assert","Assume for FPV","Disable iff","Clock / reset in assertions"]},
+    {n:"Formal & simulation",ts:["Bounded model checking","Equivalence checking","Property checking (JasperGold / VC Formal)","Waveform debugging","Root-cause analysis","Lint checking (Spyglass)","X-propagation analysis"]},
+    {n:"Coverage metrics",ts:["Line / statement coverage","Branch / condition coverage","Toggle coverage","Functional coverage (covergroup)","Cross coverage","Coverage closure methodology","Exclusion management"]}
+  ]},
+  {t:"16. Low Power Design",p:"P2",subs:[
+    {n:"Clock & power gating",ts:["Clock gating (integrated clock gater — ICG)","Fine-grain vs coarse-grain clock gating","Power gating (header/footer cell)","Retention registers","State retention power gating (SRPG)","Glitch-free clock mux","ICG enable timing"]},
+    {n:"Multi-voltage design",ts:["Multi-VDD domains","Level shifter (high-to-low, low-to-high)","Isolation cells","Always-on logic","UPF / CPF power intent","Power domain boundary crossings","Voltage scaling headroom"]},
+    {n:"Architectural low power",ts:["Operand isolation","Memory banking / SRAM shutdown","Dynamic voltage and frequency scaling (DVFS)","Body biasing (ABB / FBB)","Dark silicon","Activity-driven gating","Adiabatic logic basics"]},
+    {n:"Thermal & package",ts:["Junction temperature (Tj)","Thermal resistance (θJA, θJC)","Power map / thermal analysis","Hotspot mitigation","DPTF / thermal throttling","Package types (flip-chip, wire-bond, BGA)"]}
+  ]},
+  {t:"17. Reliability & Aging",p:"P3",subs:[
+    {n:"Aging mechanisms",ts:["NBTI (Negative Bias Temp. Instability)","PBTI","HCI (Hot carrier injection) aging","TDDB (Time-dependent dielectric breakdown)","EM reliability","RTN (random telegraph noise)","SER (soft error rate) / cosmic ray upsets"]},
+    {n:"Reliability design",ts:["Guard-banding for aging","Adaptive body biasing","Canary circuits","In-field monitoring","Burn-in testing","Error-correcting codes (ECC) for SRAM","Triple modular redundancy (TMR)","Functional safety (ISO 26262 basics)"]}
+  ]},
+  {t:"18. Silicon Bring-Up & Debug",p:"P2",subs:[
+    {n:"DFT",ts:["Scan chain insertion","Full-scan vs partial-scan","ATPG basics","Stuck-at fault model","Transition fault model","Scan compression","Test coverage metrics","Path delay fault model","Bridging fault model"]},
+    {n:"JTAG & BIST",ts:["IEEE 1149.1 JTAG TAP controller","Boundary scan","MBIST (memory BIST)","LBIST (logic BIST)","IEEE 1687 IJTAG","OCC (on-chip clock controller)"]},
+    {n:"Bring-up",ts:["First silicon debug methodology","Scan dump / analysis","Debug logic (trace buffers, event counters)","JTAG-based memory access","Shmoo plot interpretation","Yield learning","Wafer acceptance test (WAT)","Speed binning","Power-on reset sequence"]}
+  ]},
+  {t:"19. Interconnects & Protocols",p:"P2",subs:[
+    {n:"On-chip buses",ts:["AXI protocol (ARVALID/READY handshake)","AXI4-Lite","AXI4-Stream","APB (peripheral bus)","AHB","CHI / ACE coherent protocol","NoC (network-on-chip) basics","AXI outstanding transactions","AXI ordering model","Backpressure handling"]},
+    {n:"Off-chip / IO protocols",ts:["PCIe basics (lanes, TLP, DLLP)","USB basics","Ethernet (MAC layer)","MIPI (CSI / DSI)","DisplayPort / HDMI basics","SerDes (8b/10b, 128b/130b encoding)","CAN bus basics","I3C basics"]},
+    {n:"Memory interfaces",ts:["DDR4 / DDR5 command / address bus","LPDDR5","HBM2E / HBM3","GDDR6","PHY layer basics","ZQ calibration","Write leveling / read training","DFI interface"]},
+    {n:"Clocking in interfaces",ts:["Source-synchronous clocking","Forwarded clock","CDR (clock data recovery)","FIFO depth for rate matching","Spread-spectrum compatibility"]}
+  ]},
+  {t:"20. Computer Architecture — Advanced",p:"P2",subs:[
+    {n:"Memory subsystem",ts:["DRAM controller (bank / rank / scheduling)","Row buffer policy (open / closed)","Request reordering","Memory-level parallelism (MLP)","Bandwidth vs latency trade-offs","Rank interleaving","DRAM refresh overhead"]},
+    {n:"GPU architecture",ts:["SIMT execution model","Warp scheduling","Tensor cores","Shared memory / registers","Occupancy","GPU memory hierarchy","Thread divergence","Cooperative thread arrays (CTAs)"]},
+    {n:"Interconnect & coherence at scale",ts:["Directory-based coherence (NUCA)","Mesh / ring / crossbar NoC","Injection bandwidth","Bisection bandwidth","Link-level flow control","Credit-based flow control"]},
+    {n:"Emerging",ts:["Chiplet integration (UCIe)","3D stacking (TSV, HBM-on-package)","Near-memory computing","Systolic array (TPU-like)","Vector processor basics","RISC-V ISA extensions","CXL (Compute Express Link) basics","Disaggregated memory"]}
+  ]},
+  {t:"21. Coding / Problem Solving",p:"P1",subs:[
+    {n:"Bit manipulation",ts:["Count set bits (popcount)","Detect power of 2","Swap bits","Reverse bits","Find missing number","XOR tricks","Gray code conversion","Twos complement tricks","Isolate lowest set bit","Clear lowest set bit","Bit-field extraction / insertion"]},
+    {n:"Data structures",ts:["Hash maps","Priority queues / heaps","Sliding window","Two-pointer","Binary search","Graph BFS / DFS","LRU cache implementation","Deque / monotonic queue","Trie basics","Union-Find"]},
+    {n:"Hardware-flavored coding",ts:["Simulate a FIFO in software","Implement a state machine","Bit-field extraction","CRC calculation","Parity generator","Fixed-point arithmetic","Parse a simple instruction stream","Simulate a simple pipeline","Write a Gray code counter","Detect sequence with sliding window"]},
+    {n:"Python / scripting",ts:["File parsing & regex","Dictionary / set operations","List comprehensions","subprocess for tool invocation","Argparse for tool flags","Writing a simple log parser","Generating test vectors programmatically"]}
+  ]},
+  {t:"22. Behavioral / Internship Deep-Dive",p:"P1",subs:[
+    {n:"TI internship",ts:["Tool architecture (end-to-end)","Key performance improvements (numbers)","Edge cases you handled","Design decisions & trade-offs","What youd do differently","Scalability limits of the tool"]},
+    {n:"Sony internship",ts:["Problem you solved (precise framing)","Your specific contribution","Validation approach","Debugging challenges","Cross-team dependencies","Impact on product"]},
+    {n:"Behavioral framework",ts:["STAR method for each project","Why Google Hardware","Why this specific team","5-year vision","Handling ambiguity","Working with disagreement","Giving & receiving feedback","Ownership & scope creep handling"]}
+  ]},
+  {t:"23. Advanced / Bonus Topics",p:"P3",subs:[
+    {n:"Advanced architecture",ts:["Cache hierarchy for GPUs","Coherency in multi-socket systems","Interconnect topology (fat-tree, torus, dragonfly)","In-order vs OOO energy trade-off","Roofline model","Compute-bound vs memory-bound","Working set analysis"]},
+    {n:"Clocking",ts:["PLL / DLL architecture","Lock time and jitter","Spread-spectrum clocking","Clock gater validation","GALS (globally async, locally sync)","Fractional-N PLL","Integer boundary spur"]},
+    {n:"Analog awareness",ts:["ADC / DAC basics","Nyquist theorem","PLL jitter sources","SERDES equalization","Eye diagram reading","BER estimation","CTLE / DFE equalization","Jitter decomposition (Tj, Rj, Dj)","S-parameters basics"]},
+    {n:"Process & fabrication",ts:["CMOS process flow overview","Photolithography basics","Ion implantation","Chemical mechanical planarization (CMP)","Interconnect metallization (Cu damascene)","STI (shallow trench isolation)","Well formation","Silicidation"]}
+  ]}
+];
+
+const STORAGE_KEY = 'ghw-interview-prep-v1';
+const checked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+let curP = 'all', curQ = '';
+
+function saveProgress(){ localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked])); }
+
+function key(si, t){ return si+'|'+t; }
+
+function toggleTopic(el, k){
+  if(checked.has(k)){ checked.delete(k); el.classList.remove('done'); el.querySelector('.icon').textContent='○'; }
+  else { checked.add(k); el.classList.add('done'); el.querySelector('.icon').textContent='✓'; }
+  saveProgress();
+  updateProgress();
+}
+
+function resetProgress(){
+  if(!confirm('Reset all progress?')) return;
+  checked.clear();
+  localStorage.removeItem(STORAGE_KEY);
+  document.querySelectorAll('.topic.done').forEach(el => {
+    el.classList.remove('done');
+    el.querySelector('.icon').textContent = '○';
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const all = document.querySelectorAll('.topic');
+  const done = document.querySelectorAll('.topic.done');
+  document.getElementById('dc').textContent = done.length;
+  document.getElementById('tc').textContent = all.length;
+  const pct = all.length ? Math.round(done.length/all.length*100) : 0;
+  document.getElementById('prog').style.width = pct+'%';
+  document.getElementById('pct-label').textContent = pct+'%';
+
+  // Update per-section mini bars
+  document.querySelectorAll('.sec').forEach(sec => {
+    const sAll = sec.querySelectorAll('.topic');
+    const sDone = sec.querySelectorAll('.topic.done');
+    const spct = sAll.length ? sDone.length/sAll.length*100 : 0;
+    const fill = sec.querySelector('.sec-pbar-fill');
+    if(fill) fill.style.width = spct+'%';
+  });
+}
+
+function setFilter(p, btn, cls){
+  curP = p;
+  document.querySelectorAll('.fbtn').forEach(b => {
+    b.classList.remove('on','on-p1','on-p2','on-p3');
+  });
+  btn.classList.add(cls);
+  applyFilters();
+}
+
+function doSearch(q){ curQ = q.toLowerCase().trim(); applyFilters(); }
+
+function applyFilters(){
+  document.querySelectorAll('.sec').forEach(sec => {
+    const pMatch = curP === 'all' || sec.dataset.p === curP;
+    if(!pMatch){ sec.classList.add('hidden'); return; }
+    sec.classList.remove('hidden');
+
+    if(!curQ){
+      sec.querySelectorAll('.topic,.subsec').forEach(el => el.classList.remove('hidden'));
+      return;
+    }
+
+    let secVis = false;
+    sec.querySelectorAll('.subsec').forEach(sub => {
+      let subVis = false;
+      sub.querySelectorAll('.topic').forEach(t => {
+        const m = t.dataset.lbl.includes(curQ);
+        t.classList.toggle('hidden', !m);
+        if(m) subVis = true;
+      });
+      sub.classList.toggle('hidden', !subVis);
+      if(subVis) secVis = true;
+    });
+    sec.classList.toggle('hidden', !secVis);
+  });
+}
+
+function toggleSec(hd){
+  const bd = hd.nextElementSibling;
+  const ch = hd.querySelector('.chev');
+  bd.classList.toggle('open');
+  ch.classList.toggle('open');
+}
+
+const root = document.getElementById('root');
+DATA.forEach((sec, si) => {
+  const totalTopics = sec.subs.reduce((a,s) => a + s.ts.length, 0);
+  const numStr = String(si+1).padStart(2,'0');
+  const pc = sec.p === 'P1' ? 'badge-p1' : sec.p === 'P2' ? 'badge-p2' : 'badge-p3';
+  const titleNoNum = sec.t.replace(/^\d+\.\s*/,'');
+
+  const div = document.createElement('div');
+  div.className = 'sec';
+  div.dataset.p = sec.p;
+  div.innerHTML =
+    `<div class="sec-hd" onclick="toggleSec(this)">
+      <span class="sec-num">${numStr}</span>
+      <span class="chev">▶</span>
+      <span class="sec-title">${titleNoNum}</span>
+      <span class="badge ${pc}">${sec.p}</span>
+      <div class="sec-progress">
+        <div class="sec-pbar"><div class="sec-pbar-fill" style="width:0%"></div></div>
+        <span class="sec-ct">${totalTopics}</span>
+      </div>
+    </div>
+    <div class="sec-bd">` +
+    sec.subs.map(sub =>
+      `<div class="subsec">
+        <div class="sub-hd">${sub.n}</div>
+        <div class="topics">` +
+        sub.ts.map(t => {
+          const k = key(si, t);
+          return `<div class="topic" data-lbl="${t.toLowerCase()}" data-key="${k}" onclick="toggleTopic(this,'${k}')"><span class="icon">○</span>${t}</div>`;
+        }).join('') +
+        `</div></div>`
+    ).join('') +
+    `</div>`;
+  root.appendChild(div);
+});
+
+// Restore saved state
+document.querySelectorAll('.topic').forEach(el => {
+  if(checked.has(el.dataset.key)) {
+    el.classList.add('done');
+    el.querySelector('.icon').textContent = '✓';
+  }
+});
+
+updateProgress();
+</script>
+</body>
+</html>
